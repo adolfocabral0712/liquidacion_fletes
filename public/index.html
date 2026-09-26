@@ -1906,28 +1906,36 @@
         );
       };
 
-      const convertirFecha = (valor) => {
+      const convertirFechaExcel = (valor) => {
         if (!valor) {
           return null;
         }
 
         if (valor instanceof Date) {
-          return valor;
+          return (
+            Date.UTC(
+              valor.getFullYear(),
+              valor.getMonth(),
+              valor.getDate()
+            ) /
+              86400000 +
+            25569
+          );
         }
 
-        const partes = String(valor)
-          .slice(0, 10)
-          .split("-")
-          .map(Number);
+        const coincidenciaIso = String(valor)
+          .trim()
+          .match(/^(\d{4})-(\d{2})-(\d{2})/);
 
-        if (
-          partes.length === 3 &&
-          partes.every(Number.isFinite)
-        ) {
-          return new Date(
-            partes[0],
-            partes[1] - 1,
-            partes[2]
+        if (coincidenciaIso) {
+          const anio = Number(coincidenciaIso[1]);
+          const mes = Number(coincidenciaIso[2]);
+          const dia = Number(coincidenciaIso[3]);
+
+          return (
+            Date.UTC(anio, mes - 1, dia) /
+              86400000 +
+            25569
           );
         }
 
@@ -1939,7 +1947,7 @@
         columna
       ) => {
         if (columnasFecha.includes(columna)) {
-          return convertirFecha(valor);
+          return convertirFechaExcel(valor);
         }
 
         if (
@@ -1996,12 +2004,7 @@
       ];
 
       const hoja =
-        XLSX.utils.aoa_to_sheet(
-          matriz,
-          {
-            cellDates: true
-          }
-        );
+        XLSX.utils.aoa_to_sheet(matriz);
 
       const aplicarFormato = (
         columna,
