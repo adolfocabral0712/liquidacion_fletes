@@ -8,7 +8,7 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <meta name="theme-color" content="#123c2b">
+  <meta name="theme-color" content="#C65312">
 
   <title>Liquidación de fletes</title>
 
@@ -19,17 +19,17 @@
 
   <style>
     :root {
-      --verde: #123c2b;
-      --verde2: #1f6848;
-      --verde-suave: #e7f3eb;
-      --fondo: #f3f6f4;
-      --blanco: #ffffff;
-      --texto: #17231c;
-      --muted: #68756e;
-      --borde: #d8e2dc;
+      --verde: #C65312;
+      --verde2: #E86F18;
+      --verde-suave: rgba(255, 184, 107, 0.22);
+      --fondo: #F4F3F1;
+      --blanco: #FFFFFF;
+      --texto: #1F1F1F;
+      --muted: #6B6B6B;
+      --borde: #D9D6D2;
       --rojo: #b42318;
       --rojo-suave: #fff0ee;
-      --sombra: 0 8px 24px rgba(18, 60, 43, 0.08);
+      --sombra: 0 8px 24px rgba(31, 31, 31, 0.08);
     }
 
     * {
@@ -51,9 +51,9 @@
 
     header {
       padding: 18px 24px;
-      color: #ffffff;
+      color: #FFFFFF;
       background: var(--verde);
-      border-bottom: 5px solid #62aa79;
+      border-bottom: 5px solid #FFB86B;
     }
 
     .cabecera {
@@ -72,11 +72,11 @@
 
     .cabecera p {
       margin: 0;
-      color: #b9d9c4;
+      color: #FFE1C2;
     }
 
     .actualizado {
-      color: #d5e9dc;
+      color: #FFF1E3;
       font-size: 13px;
       white-space: nowrap;
     }
@@ -198,16 +198,16 @@
     th {
       position: sticky;
       top: 0;
-      color: #34453b;
+      color: #1F1F1F;
       font-size: 11px;
       text-transform: uppercase;
       white-space: nowrap;
       letter-spacing: 0.02em;
-      background: #edf3ef;
+      background: #FFF0E3;
     }
 
     tbody tr:hover {
-      background: #f7faf8;
+      background: #FAF8F5;
     }
 
     td.numero,
@@ -314,7 +314,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 15px 18px;
-      color: #ffffff;
+      color: #FFFFFF;
       cursor: pointer;
       user-select: none;
       list-style: none;
@@ -333,7 +333,7 @@
     }
 
     .acumulado-info .rotulo {
-      color: #cde4d5;
+      color: #FFE1C2;
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
@@ -363,7 +363,7 @@
 
     .resumen-cabecera {
       padding: 11px 15px;
-      background: #edf3ef;
+      background: #FFF0E3;
       border-bottom: 1px solid var(--borde);
     }
 
@@ -399,11 +399,11 @@
       font-weight: 800;
       cursor: pointer;
       list-style: none;
-      background: #f7faf8;
+      background: #FAF8F5;
     }
 
     .fletero-grupo > summary:hover {
-      background: #edf3ef;
+      background: #FFF0E3;
     }
 
     .fletero-importe {
@@ -430,7 +430,7 @@
       padding: 10px 13px;
       margin-bottom: 8px;
       font-weight: 800;
-      background: #f7faf8;
+      background: #FAF8F5;
       border: 1px solid var(--borde);
       border-radius: 8px;
     }
@@ -487,7 +487,7 @@
     .boton {
       min-height: 40px;
       padding: 9px 14px;
-      color: #ffffff;
+      color: #FFFFFF;
       font-weight: 700;
       cursor: pointer;
       background: var(--verde);
@@ -2216,11 +2216,18 @@
     }
 
     async function iniciar() {
+      const controlador = new AbortController();
+      const temporizador = setTimeout(
+        () => controlador.abort(),
+        25000
+      );
+
       try {
         const respuesta = await fetch(
           API_URL,
           {
-            cache: "no-store"
+            cache: "no-store",
+            signal: controlador.signal
           }
         );
 
@@ -2280,8 +2287,14 @@
         $("cargando").hidden = true;
         $("errorCarga").hidden = false;
 
+        const mensaje = error?.name === "AbortError"
+          ? "La consulta a /api/datos demoró más de 25 segundos. Verifica la respuesta del Worker."
+          : error.message;
+
         $("errorCarga").textContent =
-          `No fue posible cargar los datos. ${error.message}`;
+          `No fue posible cargar los datos. ${mensaje}`;
+      } finally {
+        clearTimeout(temporizador);
       }
     }
 
